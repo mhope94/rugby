@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rugby Union Player Guessing Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .upload-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .upload-section:hover {
+            border-color: #764ba2;
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .file-input-label {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            font-weight: bold;
+        }
+
+        .file-input-label:hover {
+            transform: scale(1.05);
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .game-area {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .clue-box {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            animation: slideDown 0.5s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .clue-text {
+            font-size: 1.2em;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .guess-section {
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .guess-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+        }
+
+        .guess-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .autocomplete-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-top: none;
+            border-radius: 0 0 10px 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+            z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .autocomplete-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .autocomplete-item:hover,
+        .autocomplete-item.selected {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .new-game-btn {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+        }
+
+        .new-game-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(240, 147, 251, 0.4);
+        }
+
+        .attempts {
+            text-align: center;
+            margin: 15px 0;
+            font-size: 1.1em;
+            color: #666;
+        }
+
+        .result {
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            font-weight: bold;
+            animation: bounceIn 0.5s ease-out;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.3);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .result.win {
+            background: linear-gradient(135deg, #84fab0, #8fd3f4);
+            color: #2c5f2d;
+        }
+
+        .result.lose {
+            background: linear-gradient(135deg, #ffecd2, #fcb69f);
+            color: #8b2c0d;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 10px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>🏉 Rugby Player Guesser</h1>
+        
+        <div class="upload-section" id="uploadSection">
+            <label for="csvFile" class="file-input-label">
+                Upload CSV File
+            </label>
+            <input type="file" id="csvFile" accept=".csv">
+            <p style="margin-top: 10px; color: #666;">Upload your rugby players database (CSV)</p>
+        </div>
+
+        <div class="game-area" id="gameArea">
+            <div class="clue-box">
+                <div class="clue-text" id="clueText">Ready to start!</div>
+            </div>
+
+            <div class="attempts" id="attemptsText">Attempt: 0/3</div>
+
+            <div class="guess-section">
+                <input type="text" 
+                       id="guessInput" 
+                       class="guess-input" 
+                       placeholder="Type player name..." 
+                       autocomplete="off">
+                <div class="autocomplete-dropdown" id="autocompleteDropdown"></div>
+            </div>
+
+            <div class="button-group">
+                <button class="submit-btn" id="submitBtn">Submit Guess</button>
+                <button class="new-game-btn" id="newGameBtn">New Player</button>
+            </div>
+
+            <div id="resultDiv"></div>
+
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value" id="gamesPlayed">0</div>
+                    <div class="stat-label">Games Played</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="gamesWon">0</div>
+                    <div class="stat-label">Games Won</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="winRate">0%</div>
+                    <div class="stat-label">Win Rate</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let playersData = [];
+        let allPlayerNames = [];
+        let currentPlayer = null;
+        let currentAttempt = 0;
+        let gameStats = {
+            played: 0,
+            won: 0
+        };
+        let selectedIndex = -1;
+
+        // File upload handler
+        document.getElementById('csvFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const csv = event.target.result;
+                    parseCSV(csv);
+                };
+                reader.readAsText(file);
+            }
+        });
+
+        // Parse CSV
+        function parseCSV(csv) {
+            const lines = csv.split('\n');
+            const headers = lines[0].split(',').map(h => h.trim().replace(/^["']|["']$/g, ''));
+            
+            const rawData = [];
+            
+            // Parse all rows
+            for (let i = 1; i < lines.length; i++) {
+                if (lines[i].trim() === '') continue;
+                
+                const values = lines[i].split(',').map(v => v.trim().replace(/^["']|["']$/g, ''));
+                const player = {};
+                
+                headers.forEach((header, index) => {
+                    player[header] = values[index] || '';
+                });
+                
+                if (player.player_id) {
+                    rawData.push(player);
+                }
+            }
+            
+            // Group players by player_id
+            const playerGroups = {};
+            
+            rawData.forEach(row => {
+                const playerId = row.player_id.trim();
+                
+                if (!playerGroups[playerId]) {
+                    playerGroups[playerId] = [];
+                }
+                playerGroups[playerId].push(row);
+            });
+            
+            // Aggregate data for each player
+            playersData = [];
+            
+            Object.keys(playerGroups).forEach(playerId => {
+                const playerRows = playerGroups[playerId];
+                
+                // Collect all unique teams and positions
+                const teams = new Set();
+                const positions = new Set();
+                let totalPlayed = 0;
+                let totalTries = 0;
+                let hasQualifyingSeason = false;
+                
+                playerRows.forEach(row => {
+                    // Check if this season has 10+ appearances
+                    const seasonPlayed = parseInt(row.played) || 0;
+                    if (seasonPlayed >= 10) {
+                        hasQualifyingSeason = true;
+                    }
+                    
+                    // Add teams
+                    if (row.team) {
+                        // Split on common delimiters and add each team
+                        const teamList = row.team.split(/[,;\/&]/).map(t => t.trim()).filter(t => t);
+                        teamList.forEach(team => teams.add(team));
+                    }
+                    
+                    // Add positions
+                    if (row.pos) {
+                        // Split on common delimiters and add each position
+                        const posList = row.pos.split(/[,;\/&]/).map(p => p.trim()).filter(p => p);
+                        posList.forEach(pos => positions.add(pos));
+                    }
+                    
+                    // Sum statistics
+                    totalPlayed += parseInt(row.played) || 0;
+                    totalTries += parseInt(row.try) || 0;
+                });
+                
+                // Only include players with at least one season of 10+ appearances
+                if (hasQualifyingSeason) {
+                    playersData.push({
+                        player_id: playerId,
+                        team: Array.from(teams).join(', ') || 'Unknown',
+                        pos: Array.from(positions).join(', ') || 'Unknown',
+                        played: totalPlayed.toString(),
+                        try: totalTries.toString()
+                    });
+                }
+            });
+            
+            // Store all unique player names for autocomplete
+            allPlayerNames = [...new Set(playersData.map(p => p.player_id))].sort();
+            
+            if (playersData.length > 0) {
+                document.getElementById('uploadSection').style.display = 'none';
+                document.getElementById('gameArea').style.display = 'block';
+                console.log(`Loaded ${playersData.length} players with 10+ appearances in at least one season`);
+                startNewGame();
+            } else {
+                alert('No players found with 10+ appearances in any season. Please check your CSV file.');
+            }
+        }
+
+        // Start new game
+        function startNewGame() {
+            currentPlayer = playersData[Math.floor(Math.random() * playersData.length)];
+            currentAttempt = 0;
+            selectedIndex = -1;
+            
+            console.log('Answer:', currentPlayer.player_id); // For debugging
+            
+            document.getElementById('guessInput').value = '';
+            document.getElementById('guessInput').disabled = false;
+            document.getElementById('submitBtn').disabled = false;
+            document.getElementById('resultDiv').innerHTML = '';
+            document.getElementById('attemptsText').textContent = 'Attempt: 0/3';
+            
+            showClue();
+        }
+
+        // Show clue based on attempt
+        function showClue() {
+            const clueText = document.getElementById('clueText');
+            
+            if (currentAttempt === 0) {
+                clueText.innerHTML = `<strong>Clue 1:</strong> Teams played for: <br>${currentPlayer.team}`;
+            } else if (currentAttempt === 1) {
+                clueText.innerHTML = `<strong>Clue 2:</strong> Teams: ${currentPlayer.team}<br>
+                                      Total Appearances: ${currentPlayer.played} | Total Tries: ${currentPlayer.try}`;
+            } else if (currentAttempt === 2) {
+                clueText.innerHTML = `<strong>Clue 3:</strong> Teams: ${currentPlayer.team}<br>
+                                      Total Appearances: ${currentPlayer.played} | Total Tries: ${currentPlayer.try}<br>
+                                      Position(s): ${currentPlayer.pos}`;
+            }
+        }
+
+        // Autocomplete functionality
+        const guessInput = document.getElementById('guessInput');
+        const dropdown = document.getElementById('autocompleteDropdown');
+
+        guessInput.addEventListener('input', function() {
+            const value = this.value.toLowerCase();
+            if (value.length < 1) {
+                dropdown.style.display = 'none';
+                return;
+            }
+            
+            const matches = allPlayerNames.filter(name => 
+                name.toLowerCase().includes(value)
+            ).slice(0, 10);
+            
+            if (matches.length > 0) {
+                dropdown.innerHTML = '';
+                dropdown.style.display = 'block';
+                selectedIndex = -1;
+                
+                matches.forEach((name, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'autocomplete-item';
+                    div.textContent = name;
+                    div.addEventListener('click', function() {
+                        guessInput.value = name;
+                        dropdown.style.display = 'none';
+                    });
+                    dropdown.appendChild(div);
+                });
+            } else {
+                dropdown.style.display = 'none';
+            }
+        });
+
+        // Keyboard navigation for autocomplete
+        guessInput.addEventListener('keydown', function(e) {
+            const items = dropdown.getElementsByClassName('autocomplete-item');
+            
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                selectedIndex = Math.min(selectedIndex + 1, items.length - 1);
+                updateSelection(items);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                selectedIndex = Math.max(selectedIndex - 1, -1);
+                updateSelection(items);
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                if (selectedIndex >= 0 && items[selectedIndex]) {
+                    guessInput.value = items[selectedIndex].textContent;
+                    dropdown.style.display = 'none';
+                }
+                submitGuess();
+            } else if (e.key === 'Escape') {
+                dropdown.style.display = 'none';
+                selectedIndex = -1;
+            }
+        });
+
+        function updateSelection(items) {
+            for (let i = 0; i < items.length; i++) {
+                items[i].classList.toggle('selected', i === selectedIndex);
+            }
+            if (selectedIndex >= 0 && items[selectedIndex]) {
+                items[selectedIndex].scrollIntoView({ block: 'nearest' });
+            }
+        }
+
+        // Hide dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!guessInput.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.style.display = 'none';
+            }
+        });
+
+        // Submit guess
+        function submitGuess() {
+            const guess = guessInput.value.trim();
+            if (!guess) return;
+            
+            currentAttempt++;
+            document.getElementById('attemptsText').textContent = `Attempt: ${currentAttempt}/3`;
+            
+            // Check if guess matches (case-insensitive comparison)
+            if (guess.toLowerCase() === currentPlayer.player_id.toLowerCase()) {
+                // Win
+                gameStats.played++;
+                gameStats.won++;
+                updateStats();
+                
+                document.getElementById('resultDiv').innerHTML = 
+                    `<div class="result win">🎉 Correct! It was ${currentPlayer.player_id}!</div>`;
+                document.getElementById('guessInput').disabled = true;
+                document.getElementById('submitBtn').disabled = true;
+            } else if (currentAttempt >= 3) {
+                // Lose
+                gameStats.played++;
+                updateStats();
+                
+                document.getElementById('resultDiv').innerHTML = 
+                    `<div class="result lose">😔 Game Over! The player was ${currentPlayer.player_id}</div>`;
+                document.getElementById('guessInput').disabled = true;
+                document.getElementById('submitBtn').disabled = true;
+            } else {
+                // Wrong guess, show next clue
+                showClue();
+                guessInput.value = '';
+                guessInput.focus();
+            }
+        }
+
+        // Update statistics
+        function updateStats() {
+            document.getElementById('gamesPlayed').textContent = gameStats.played;
+            document.getElementById('gamesWon').textContent = gameStats.won;
+            const winRate = gameStats.played > 0 ? Math.round((gameStats.won / gameStats.played) * 100) : 0;
+            document.getElementById('winRate').textContent = winRate + '%';
+        }
+
+        // Button handlers
+        document.getElementById('submitBtn').addEventListener('click', submitGuess);
+        document.getElementById('newGameBtn').addEventListener('click', startNewGame);
+    </script>
+</body>
+</html>
